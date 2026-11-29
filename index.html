@@ -8,68 +8,59 @@
     <style>
         * { box-sizing: border-box; }
         body {
-            margin: 0; padding: 0; background-color: #030303; color: #ffffff;
-            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            margin: 0; padding: 0; background-color: #000000; color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             padding-bottom: 80px; -webkit-tap-highlight-color: transparent;
         }
         .container { max-width: 500px; margin: 0 auto; padding: 16px 0; }
         
-        /* Шапка */
-        .top-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
-        .logo { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
-        .logo-icon { width: 24px; height: 24px; background: #FF0000; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-        .logo-icon::after { content: ''; width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 8px solid white; margin-left: 2px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin: 24px 16px 16px 16px; }
+        .section-header h2 { font-size: 22px; font-weight: 700; margin: 0; }
+        .section-header button { background: transparent; border: 1px solid #333; color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
         
-        /* Чипсы (жанры) */
-        .chips-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 16px 16px; scrollbar-width: none; }
-        .chips-scroll::-webkit-scrollbar { display: none; }
-        .chip { background: #272727; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer; }
-        .chip:active { background: #444; }
-
-        /* Секции */
-        .section-header { display: flex; justify-content: space-between; align-items: center; margin: 24px 16px 12px 16px; }
-        .section-header h2 { font-size: 22px; font-weight: 700; margin: 0; letter-spacing: -0.5px; }
-        .section-header button { background: transparent; border: 1px solid #444; color: #aaa; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer; }
-        
-        /* Сетка 2x2 (Быстрый выбор) */
-        .grid-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 16px; }
-        .grid-card { position: relative; border-radius: 8px; overflow: hidden; cursor: pointer; aspect-ratio: 1; background: #222; }
-        .grid-card img { width: 100%; height: 100%; object-fit: cover; }
-        .grid-card .overlay { position: absolute; bottom: 0; left: 0; width: 100%; padding: 12px; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent); font-weight: 700; font-size: 16px; text-shadow: 0 1px 2px black; display: flex; justify-content: space-between; align-items: flex-end; }
-        .grid-card:active { opacity: 0.8; }
-
-        /* Горизонтальные ленты */
         .track-scroll { display: flex; overflow-x: auto; gap: 12px; padding: 0 16px; scroll-snap-type: x mandatory; scrollbar-width: none; }
         .track-scroll::-webkit-scrollbar { display: none; }
         .track-card { flex: 0 0 140px; scroll-snap-align: start; cursor: pointer; display: flex; flex-direction: column; gap: 8px; }
         .track-card:active { opacity: 0.7; }
         .track-cover { width: 140px; height: 140px; border-radius: 8px; object-fit: cover; background: #222; }
         .track-info { display: flex; flex-direction: column; gap: 2px; }
-        .track-title { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .track-meta { font-size: 12px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
-        .explicit-badge { background: #444; color: #aaa; font-size: 9px; padding: 1px 4px; border-radius: 2px; font-weight: 700; }
+        .track-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .track-meta { font-size: 13px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
+        .explicit-badge { background: #333; color: #aaa; font-size: 9px; padding: 1px 4px; border-radius: 3px; font-weight: 700; }
+        
+        .grid-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 16px; }
+        .grid-card { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; cursor: pointer; }
+        .grid-card img { width: 100%; height: 100%; object-fit: cover; }
+        .grid-card .overlay { position: absolute; bottom: 0; left: 0; width: 100%; padding: 12px; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); font-weight: 700; font-size: 16px; text-shadow: 0 1px 2px black; }
+        .grid-card:active { opacity: 0.8; }
 
-        /* Плеер */
-        .player-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: #212121; border-top: 1px solid #333; padding: 10px 16px; display: none; align-items: center; gap: 12px; z-index: 100; }
+        .player-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: #1a1a1a; border-top: 1px solid #333; padding: 10px 16px; display: none; align-items: center; gap: 12px; z-index: 100; }
         .player-bar.visible { display: flex; }
-        .player-bar .track-cover { width: 48px; height: 48px; border-radius: 4px; }
+        .player-bar .track-cover { width: 48px; height: 48px; }
         .player-controls { display: flex; align-items: center; gap: 16px; }
-        .play-btn { background: #fff; color: #000; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-        .loader { color: #888; padding: 16px; font-size: 14px; text-align: center; }
+        .play-btn { background: #fff; color: #000; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .loader { color: #888; padding: 16px; font-size: 14px; }
 
-        /* Модальное окно */
-        #full-list-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #030303; z-index: 200; overflow-y: auto; padding: 16px; }
+        #full-list-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 200; overflow-y: auto; padding: 16px; }
         .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .modal-header h2 { margin: 0; font-size: 22px; font-weight: 700; }
+        .modal-header h2 { margin: 0; font-size: 22px; }
         .modal-close { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; }
         .modal-track-list { display: flex; flex-direction: column; gap: 12px; }
+        
         .row-card { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 8px; border-radius: 8px; }
         .row-card:active { background: rgba(255,255,255,0.1); }
-        .row-card img { width: 60px; height: 60px; border-radius: 4px; object-fit: cover; background: #222; }
+        .row-card img { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; background: #222; }
         .row-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+        
+        .search-container { padding: 16px 16px 0 16px; }
+        .search-input { width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid #333; background: #1a1a1a; color: #fff; font-size: 16px; outline: none; }
     </style>
 </head>
 <body>
+
+    <div class="search-container">
+        <input type="text" id="search-input" class="search-input" placeholder="Поиск треков и исполнителей...">
+    </div>
 
     <div id="full-list-modal">
         <div class="modal-header">
@@ -80,23 +71,6 @@
     </div>
 
     <div class="container">
-        <!-- Шапка -->
-        <div class="top-header">
-            <div class="logo">
-                <div class="logo-icon"></div>
-                Music
-            </div>
-        </div>
-
-        <!-- Чипсы -->
-        <div class="chips-scroll">
-            <button class="chip" onclick="playCategory('energy')">Заряд энергии</button>
-            <button class="chip" onclick="playCategory('happy')">Веселая</button>
-            <button class="chip" onclick="playCategory('relax')">Релакс</button>
-            <button class="chip" onclick="playCategory('road')">В дороге</button>
-        </div>
-
-        <!-- Быстрый выбор -->
         <div class="section-header">
             <h2>Быстрый выбор</h2>
         </div>
@@ -104,7 +78,6 @@
             <div class="loader">Загрузка плиток...</div>
         </div>
 
-        <!-- Рекомендуем -->
         <div class="section-header">
             <h2>Рекомендуем</h2>
             <button onclick="openModal('random')">Смотреть все</button>
@@ -113,7 +86,6 @@
             <div class="loader">Загрузка...</div>
         </div>
 
-        <!-- Слышали в Shorts -->
         <div class="section-header">
             <h2>Слышали в Shorts</h2>
             <button onclick="openModal('shorts')">Смотреть все</button>
@@ -125,7 +97,7 @@
 
     <div class="player-bar" id="player-bar">
         <img class="track-cover" id="p-cover" src="" alt="">
-        <div class="track-info" style="flex:1;">
+        <div class="track-info">
             <div class="track-title" id="p-title">—</div>
             <div class="track-meta" id="p-artist">—</div>
         </div>
@@ -141,29 +113,22 @@
         const audio = new Audio();
         let currentTrack = null;
 
-        // ВСТАВЬ СЮДА ССЫЛКУ ИЗ LOCALTUNNEL
+        // ВСТАВЬ СЮДА АКТУАЛЬНУЮ ССЫЛКУ ИЗ LOCALTUNNEL
         const API = 'https://social-houses-see.loca.lt';
 
         let allRandomTracks = [];
         let allShortsTracks = [];
 
-        // ===== ОТРИСОВКА ПЛИТОК =====
         function renderPlaylists(playlists) {
             const container = document.getElementById('grid-playlists');
             container.innerHTML = '';
-            if (!playlists || playlists.length === 0) {
-                container.innerHTML = '<div class="loader">Нет подборок</div>';
-                return;
-            }
+            if (!playlists || playlists.length === 0) return;
             playlists.forEach(p => {
                 const div = document.createElement('div');
                 div.className = 'grid-card';
                 div.innerHTML = `
                     <img src="${p.cover}" alt="">
-                    <div class="overlay">
-                        ${p.title}
-                        <span style="font-size:12px; color:#fff;">▶</span>
-                    </div>
+                    <div class="overlay">${p.title}</div>
                 `;
                 div.onclick = () => {
                     if (allRandomTracks.length > 0) {
@@ -175,7 +140,6 @@
             });
         }
 
-        // ===== ОТРИСОВКА ГОРИЗОНТАЛЬНОЙ ЛЕНТЫ =====
         function renderTracks(tracks, containerId) {
             const container = document.getElementById(containerId);
             container.innerHTML = '';
@@ -201,15 +165,11 @@
             });
         }
 
-        // ===== СПИСОК В МОДАЛКЕ =====
         function renderModalTracks(tracks, titleText) {
             const list = document.getElementById('modal-track-list');
             document.getElementById('modal-title').innerText = titleText;
             list.innerHTML = '';
-            if (!tracks || tracks.length === 0) {
-                list.innerHTML = '<div class="loader">Нет треков</div>';
-                return;
-            }
+            if (!tracks || tracks.length === 0) return;
             tracks.forEach(t => {
                 const div = document.createElement('div');
                 div.className = 'row-card';
@@ -217,10 +177,7 @@
                     <img src="${t.cover}" alt="">
                     <div class="row-info">
                         <div class="track-title">${t.title}</div>
-                        <div class="track-meta">
-                            ${t.explicit ? '<span class="explicit-badge">E</span>' : ''}
-                            ${t.artist}
-                        </div>
+                        <div class="track-meta">${t.artist}</div>
                     </div>
                 `;
                 div.onclick = () => { playTrack(t); closeModal(); };
@@ -228,7 +185,6 @@
             });
         }
 
-        // ===== ПЛЕЕР =====
         function playTrack(t) {
             if (currentTrack?.id === t.id && !audio.paused) {
                 audio.pause();
@@ -259,7 +215,6 @@
             }
         };
 
-        // ===== МОДАЛЬНОЕ ОКНО =====
         function openModal(type) {
             const modal = document.getElementById('full-list-modal');
             if (type === 'random') renderModalTracks(allRandomTracks, 'Рекомендуем');
@@ -275,7 +230,6 @@
 
         tg.BackButton.onClick(closeModal);
 
-        // ===== ЗАГРУЗКА ДАННЫХ =====
         async function fetchData(endpoint, containerId, isPlaylist = false) {
             try {
                 const res = await fetch(`${API}${endpoint}`, {
@@ -296,6 +250,71 @@
                 document.getElementById(containerId).innerHTML = '<div class="loader">Ошибка загрузки. Проверь сервер.</div>';
             }
         }
+
+        // ===== ПОИСК =====
+        const searchInput = document.getElementById('search-input');
+        let searchTimeout = null;
+
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            const query = e.target.value.trim();
+            
+            if (query.length === 0) {
+                document.getElementById('list-random').parentElement.style.display = 'block';
+                document.getElementById('list-shorts').parentElement.style.display = 'block';
+                document.getElementById('grid-playlists').parentElement.style.display = 'grid';
+                const oldSearchList = document.getElementById('search-results');
+                if (oldSearchList) oldSearchList.remove();
+                return;
+            }
+
+            searchTimeout = setTimeout(async () => {
+                try {
+                    const res = await fetch(`${API}/api/search?q=${encodeURIComponent(query)}`, {
+                        headers: { 'bypass-tunnel-reminder': 'true' }
+                    });
+                    const data = await res.json();
+                    
+                    document.getElementById('list-random').parentElement.style.display = 'none';
+                    document.getElementById('list-shorts').parentElement.style.display = 'none';
+                    document.getElementById('grid-playlists').parentElement.style.display = 'none';
+                    
+                    let searchContainer = document.getElementById('search-results');
+                    if (!searchContainer) {
+                        searchContainer = document.createElement('div');
+                        searchContainer.id = 'search-results';
+                        searchContainer.style.padding = '16px';
+                        searchContainer.style.display = 'flex';
+                        searchContainer.style.flexDirection = 'column';
+                        searchContainer.style.gap = '12px';
+                        document.querySelector('.container').appendChild(searchContainer);
+                    }
+                    
+                    searchContainer.innerHTML = '';
+                    
+                    if (data.length === 0) {
+                        searchContainer.innerHTML = '<div class="loader">Ничего не найдено</div>';
+                        return;
+                    }
+                    
+                    data.forEach(t => {
+                        const div = document.createElement('div');
+                        div.className = 'row-card';
+                        div.innerHTML = `
+                            <img src="${t.cover}" alt="">
+                            <div class="row-info">
+                                <div class="track-title">${t.title}</div>
+                                <div class="track-meta">${t.artist}</div>
+                            </div>
+                        `;
+                        div.onclick = () => playTrack(t);
+                        searchContainer.appendChild(div);
+                    });
+                } catch (e) {
+                    console.error("Ошибка поиска:", e);
+                }
+            }, 500);
+        });
 
         // Инициализация
         fetchData('/api/playlists', 'grid-playlists', true);
