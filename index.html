@@ -29,20 +29,44 @@
         .track-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .track-meta { font-size: 13px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
         .explicit-badge { background: #333; color: #aaa; font-size: 9px; padding: 1px 4px; border-radius: 3px; font-weight: 700; }
+        
+        /* Нижний плеер */
         .player-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: #1a1a1a; border-top: 1px solid #333; padding: 10px 16px; display: none; align-items: center; gap: 12px; z-index: 100; }
         .player-bar.visible { display: flex; }
         .player-bar .track-cover { width: 48px; height: 48px; }
         .player-controls { display: flex; align-items: center; gap: 16px; }
         .play-btn { background: #fff; color: #000; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
         .loader { color: #888; padding: 16px; font-size: 14px; }
+
+        /* Модальное окно */
+        #full-list-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 200; overflow-y: auto; padding: 16px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-header h2 { margin: 0; font-size: 22px; }
+        .modal-close { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; }
+        .modal-track-list { display: flex; flex-direction: column; gap: 12px; }
+        
+        /* Горизонтальный вид карточки для списка */
+        .row-card { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 8px; border-radius: 8px; }
+        .row-card:active { background: rgba(255,255,255,0.1); }
+        .row-card img { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; background: #222; }
+        .row-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
     </style>
 </head>
 <body>
 
+    <!-- Модальное окно "Смотреть все" -->
+    <div id="full-list-modal">
+        <div class="modal-header">
+            <h2 id="modal-title">Все треки</h2>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div id="modal-track-list" class="modal-track-list"></div>
+    </div>
+
     <div class="container">
         <div class="section-header">
             <h2>Рекомендуем</h2>
-            <button>Смотреть все</button>
+            <button onclick="openModal('random')">Смотреть все</button>
         </div>
         <div class="track-scroll" id="list-random">
             <div class="loader">Загрузка...</div>
@@ -50,7 +74,7 @@
 
         <div class="section-header">
             <h2>Слышали в Shorts</h2>
-            <button>Смотреть все</button>
+            <button onclick="openModal('shorts')">Смотреть все</button>
         </div>
         <div class="track-scroll" id="list-shorts">
             <div class="loader">Загрузка...</div>
@@ -78,6 +102,11 @@
         // ВСТАВЬ СЮДА ССЫЛКУ ИЗ LOCALTUNNEL
         const API = 'https://true-wolves-cry.loca.lt';
 
+        // Хранилища для всех загруженных треков
+        let allRandomTracks = [];
+        let allShortsTracks = [];
+
+        // ===== ОТРИСОВКА ГОРИЗОНТАЛЬНОЙ ЛЕНТЫ =====
         function renderTracks(tracks, containerId) {
             const container = document.getElementById(containerId);
             container.innerHTML = '';
@@ -105,6 +134,36 @@
             });
         }
 
+        // ===== ОТРИСОВКА СПИСКА В МОДАЛКЕ =====
+        function renderModalTracks(tracks, titleText) {
+            const list = document.getElementById('modal-track-list');
+            document.getElementById('modal-title').innerText = titleText;
+            list.innerHTML = '';
+            
+            if (!tracks || tracks.length === 0) {
+                list.innerHTML = '<div class="loader">Нет треков</div>';
+                return;
+            }
+
+            tracks.forEach(t => {
+                const div = document.createElement('div');
+                div.className = 'row-card';
+                div.innerHTML = `
+                    <img src="${t.cover}" alt="">
+                    <div class="row-info">
+                        <div class="track-title">${t.title}</div>
+                        <div class="track-meta">
+                            ${t.explicit ? '<span class="explicit-badge">E</span>' : ''}
+                            ${t.artist}
+                        </div>
+                    </div>
+                `;
+                div.onclick = () => { playTrack(t); closeModal(); };
+                list.appendChild(div);
+            });
+        }
+
+        // ===== УПРАВЛЕНИЕ ПЛЕЕРОМ =====
         function playTrack(t) {
             if (currentTrack?.id === t.id && !audio.paused) {
                 audio.pause();
@@ -138,6 +197,27 @@
             }
         };
 
+        // ===== МОДАЛЬНОЕ ОКНО =====
+        function openModal(type) {
+            const modal = document.getElementById('full-list-modal');
+            if (type === 'random') {
+                renderModalTracks(allRandomTracks, 'Рекомендуем');
+            } else {
+                renderModalTracks(allShortsTracks, 'Слышали в Shorts');
+            }
+            modal.style.display = 'block';
+            tg.BackButton.show();
+        }
+
+        function closeModal() {
+            document.getElementById('full-list-modal').style.display = 'none';
+            tg.BackButton.hide();
+        }
+
+        // Обработка кнопки "Назад" в Telegram
+        tg.BackButton.onClick(closeModal);
+
+        // ===== ЗАГРУЗКА ДАННЫХ =====
         async function fetchTracks(endpoint, containerId) {
             try {
                 const res = await fetch(`${API}${endpoint}`, {
@@ -147,6 +227,11 @@
                 });
                 if (!res.ok) throw new Error('Network error');
                 const data = await res.json();
+                
+                // Сохраняем данные для модалки
+                if (containerId === 'list-random') allRandomTracks = data;
+                if (containerId === 'list-shorts') allShortsTracks = data;
+
                 renderTracks(data, containerId);
             } catch (e) {
                 console.error("Ошибка загрузки:", e);
