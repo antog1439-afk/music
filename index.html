@@ -140,20 +140,22 @@
 
         async function fetchTracks(endpoint, containerId) {
             try {
-                const res = await fetch(`${API}${endpoint}`);
+                // Отправляем заголовок, чтобы ngrok пропустил предупреждение
+                const res = await fetch(`${API}${endpoint}`, {
+                    headers: {
+                        'ngrok-skip-browser-warning': 'true'
+                    }
+                });
+                
                 if (!res.ok) throw new Error('Network error');
                 const data = await res.json();
                 renderTracks(data, containerId);
             } catch (e) {
                 console.error("Ошибка загрузки:", e);
-                // Если сервер не отвечает, покажем это
                 document.getElementById(containerId).innerHTML = '<div class="loader">Ошибка загрузки. Проверь сервер.</div>';
             }
         }
 
         // Инициализация
         fetchTracks('/api/random', 'list-random');
-        fetchTracks('/api/shorts', 'list-shorts');
-    </script>
-</body>
-</html>
+        fetchTracks('/api/shorts', 'list-shorts'); 
