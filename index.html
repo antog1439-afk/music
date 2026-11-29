@@ -75,8 +75,8 @@
         const audio = new Audio();
         let currentTrack = null;
 
-        // ВСТАВЬ СЮДА СВОЙ IP
-        const API = 'https://pampered-onscreen-aground.ngrok-free.dev';
+        // ВСТАВЬ СЮДА ССЫЛКУ ИЗ LOCALTUNNEL
+        const API = 'https://true-wolves-cry.loca.lt';
 
         function renderTracks(tracks, containerId) {
             const container = document.getElementById(containerId);
@@ -140,13 +140,11 @@
 
         async function fetchTracks(endpoint, containerId) {
             try {
-                // Отправляем заголовок, чтобы ngrok пропустил предупреждение
                 const res = await fetch(`${API}${endpoint}`, {
                     headers: {
-                        'ngrok-skip-browser-warning': 'true'
+                        'bypass-tunnel-reminder': 'true'
                     }
                 });
-                
                 if (!res.ok) throw new Error('Network error');
                 const data = await res.json();
                 renderTracks(data, containerId);
@@ -158,4 +156,7 @@
 
         // Инициализация
         fetchTracks('/api/random', 'list-random');
-        fetchTracks('/api/shorts', 'list-shorts'); 
+        fetchTracks('/api/shorts', 'list-shorts');
+    </script>
+</body>
+</html>
