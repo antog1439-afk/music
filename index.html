@@ -13,11 +13,11 @@
             padding-bottom: 80px; -webkit-tap-highlight-color: transparent;
         }
         .container { max-width: 500px; margin: 0 auto; padding: 16px 0; }
-        
+
         .section-header { display: flex; justify-content: space-between; align-items: center; margin: 24px 16px 16px 16px; }
         .section-header h2 { font-size: 22px; font-weight: 700; margin: 0; }
         .section-header button { background: transparent; border: 1px solid #333; color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; }
-        
+
         .track-scroll { display: flex; overflow-x: auto; gap: 12px; padding: 0 16px; scroll-snap-type: x mandatory; scrollbar-width: none; }
         .track-scroll::-webkit-scrollbar { display: none; }
         .track-card { flex: 0 0 140px; scroll-snap-align: start; cursor: pointer; display: flex; flex-direction: column; gap: 8px; }
@@ -27,7 +27,7 @@
         .track-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .track-meta { font-size: 13px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
         .explicit-badge { background: #333; color: #aaa; font-size: 9px; padding: 1px 4px; border-radius: 3px; font-weight: 700; }
-        
+
         .grid-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 16px; }
         .grid-card { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; cursor: pointer; }
         .grid-card img { width: 100%; height: 100%; object-fit: cover; }
@@ -46,14 +46,16 @@
         .modal-header h2 { margin: 0; font-size: 22px; }
         .modal-close { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; }
         .modal-track-list { display: flex; flex-direction: column; gap: 12px; }
-        
+
         .row-card { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 8px; border-radius: 8px; }
         .row-card:active { background: rgba(255,255,255,0.1); }
         .row-card img { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; background: #222; }
         .row-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-        
+
         .search-container { padding: 16px 16px 0 16px; }
         .search-input { width: 100%; padding: 12px 16px; border-radius: 12px; border: 1px solid #333; background: #1a1a1a; color: #fff; font-size: 16px; outline: none; }
+
+        .row-card.active { background: rgba(255,255,255,0.12); }
     </style>
 </head>
 <body>
@@ -71,28 +73,36 @@
     </div>
 
     <div class="container">
-        <div class="section-header">
-            <h2>Быстрый выбор</h2>
-        </div>
-        <div class="grid-container" id="grid-playlists">
-            <div class="loader">Загрузка плиток...</div>
+
+        <div class="section" id="sec-playlists">
+            <div class="section-header">
+                <h2>Быстрый выбор</h2>
+            </div>
+            <div class="grid-container" id="grid-playlists">
+                <div class="loader">Загрузка плиток...</div>
+            </div>
         </div>
 
-        <div class="section-header">
-            <h2>Рекомендуем</h2>
-            <button onclick="openModal('random')">Смотреть все</button>
-        </div>
-        <div class="track-scroll" id="list-random">
-            <div class="loader">Загрузка...</div>
+        <div class="section" id="sec-random">
+            <div class="section-header">
+                <h2>Рекомендуем</h2>
+                <button onclick="openModal('random')">Смотреть все</button>
+            </div>
+            <div class="track-scroll" id="list-random">
+                <div class="loader">Загрузка...</div>
+            </div>
         </div>
 
-        <div class="section-header">
-            <h2>Слышали в Shorts</h2>
-            <button onclick="openModal('shorts')">Смотреть все</button>
+        <div class="section" id="sec-shorts">
+            <div class="section-header">
+                <h2>Слышали в Shorts</h2>
+                <button onclick="openModal('shorts')">Смотреть все</button>
+            </div>
+            <div class="track-scroll" id="list-shorts">
+                <div class="loader">Загрузка...</div>
+            </div>
         </div>
-        <div class="track-scroll" id="list-shorts">
-            <div class="loader">Загрузка...</div>
-        </div>
+
     </div>
 
     <div class="player-bar" id="player-bar">
@@ -110,15 +120,29 @@
         const tg = window.Telegram.WebApp;
         tg.ready(); tg.expand();
 
+        const API = 'https://social-houses-see.loca.lt';
+
         const audio = new Audio();
         let currentTrack = null;
-
-        // ВСТАВЬ СЮДА АКТУАЛЬНУЮ ССЫЛКУ ИЗ LOCALTUNNEL
-        const API = 'https://social-houses-see.loca.lt';
 
         let allRandomTracks = [];
         let allShortsTracks = [];
 
+        // ===== Защита от спецсимволов =====
+        function esc(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({
+                '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+            }[c]));
+        }
+
+        // ===== Показ/скрытие секций (исправленный баг) =====
+        function showSections(visible) {
+            ['sec-playlists', 'sec-random', 'sec-shorts'].forEach(id => {
+                document.getElementById(id).style.display = visible ? 'block' : 'none';
+            });
+        }
+
+        // ===== Общие функции рендера =====
         function renderPlaylists(playlists) {
             const container = document.getElementById('grid-playlists');
             container.innerHTML = '';
@@ -127,8 +151,8 @@
                 const div = document.createElement('div');
                 div.className = 'grid-card';
                 div.innerHTML = `
-                    <img src="${p.cover}" alt="">
-                    <div class="overlay">${p.title}</div>
+                    <img src="${esc(p.cover)}" alt="">
+                    <div class="overlay">${esc(p.title)}</div>
                 `;
                 div.onclick = () => {
                     if (allRandomTracks.length > 0) {
@@ -151,12 +175,12 @@
                 const div = document.createElement('div');
                 div.className = 'track-card';
                 div.innerHTML = `
-                    <img class="track-cover" src="${t.cover}" alt="">
+                    <img class="track-cover" src="${esc(t.cover || '')}" alt="">
                     <div class="track-info">
-                        <div class="track-title">${t.title}</div>
+                        <div class="track-title">${esc(t.title)}</div>
                         <div class="track-meta">
                             ${t.explicit ? '<span class="explicit-badge">E</span>' : ''}
-                            ${t.artist}
+                            ${esc(t.artist)}
                         </div>
                     </div>
                 `;
@@ -165,39 +189,44 @@
             });
         }
 
-        function renderModalTracks(tracks, titleText) {
-            const list = document.getElementById('modal-track-list');
-            document.getElementById('modal-title').innerText = titleText;
-            list.innerHTML = '';
-            if (!tracks || tracks.length === 0) return;
+        function renderRowList(tracks, container) {
+            container.innerHTML = '';
+            if (!tracks || tracks.length === 0) {
+                container.innerHTML = '<div class="loader">Ничего не найдено</div>';
+                return;
+            }
             tracks.forEach(t => {
                 const div = document.createElement('div');
                 div.className = 'row-card';
                 div.innerHTML = `
-                    <img src="${t.cover}" alt="">
+                    <img src="${esc(t.cover || '')}" alt="">
                     <div class="row-info">
-                        <div class="track-title">${t.title}</div>
-                        <div class="track-meta">${t.artist}</div>
+                        <div class="track-title">${esc(t.title)}</div>
+                        <div class="track-meta">${esc(t.artist)}</div>
                     </div>
                 `;
-                div.onclick = () => { playTrack(t); closeModal(); };
-                list.appendChild(div);
+                div.onclick = () => playTrack(t);
+                container.appendChild(div);
             });
         }
 
+        // ===== Плеер =====
         function playTrack(t) {
+            if (!t.preview_url) {
+                console.log('Нет ссылки для трека:', t.title);
+                return; // убираем alert, просто игнорируем трек без ссылки
+            }
             if (currentTrack?.id === t.id && !audio.paused) {
                 audio.pause();
                 document.getElementById('btn-play').innerText = '▶';
                 return;
             }
             currentTrack = t;
-            if (t.preview_url) {
-                audio.src = t.preview_url;
-                audio.play().catch(e => console.log("Ошибка воспроизведения"));
-            }
+            audio.src = t.preview_url;
+            audio.play().catch(e => console.log("Ошибка воспроизведения:", e));
+
             document.getElementById('player-bar').classList.add('visible');
-            document.getElementById('p-cover').src = t.cover;
+            document.getElementById('p-cover').src = t.cover || '';
             document.getElementById('p-title').innerText = t.title;
             document.getElementById('p-artist').innerText = t.artist;
             document.getElementById('btn-play').innerText = '⏸';
@@ -215,10 +244,12 @@
             }
         };
 
+        // ===== Модалка =====
         function openModal(type) {
             const modal = document.getElementById('full-list-modal');
-            if (type === 'random') renderModalTracks(allRandomTracks, 'Рекомендуем');
-            else renderModalTracks(allShortsTracks, 'Слышали в Shorts');
+            if (type === 'random') renderRowList(allRandomTracks, document.getElementById('modal-track-list'));
+            else renderRowList(allShortsTracks, document.getElementById('modal-track-list'));
+            document.getElementById('modal-title').innerText = type === 'random' ? 'Рекомендуем' : 'Слышали в Shorts';
             modal.style.display = 'block';
             tg.BackButton.show();
         }
@@ -230,6 +261,7 @@
 
         tg.BackButton.onClick(closeModal);
 
+        // ===== Загрузка данных =====
         async function fetchData(endpoint, containerId, isPlaylist = false) {
             try {
                 const res = await fetch(`${API}${endpoint}`, {
@@ -237,7 +269,7 @@
                 });
                 if (!res.ok) throw new Error('Network error');
                 const data = await res.json();
-                
+
                 if (isPlaylist) {
                     renderPlaylists(data);
                 } else {
@@ -251,20 +283,20 @@
             }
         }
 
-        // ===== ПОИСК =====
+        // ===== Поиск =====
         const searchInput = document.getElementById('search-input');
         let searchTimeout = null;
 
         searchInput.addEventListener('input', (e) => {
             clearTimeout(searchTimeout);
             const query = e.target.value.trim();
-            
+
+            // Удаляем блок результатов
+            const old = document.getElementById('search-results');
+            if (old) old.remove();
+
             if (query.length === 0) {
-                document.getElementById('list-random').parentElement.style.display = 'block';
-                document.getElementById('list-shorts').parentElement.style.display = 'block';
-                document.getElementById('grid-playlists').parentElement.style.display = 'grid';
-                const oldSearchList = document.getElementById('search-results');
-                if (oldSearchList) oldSearchList.remove();
+                showSections(true);
                 return;
             }
 
@@ -273,50 +305,24 @@
                     const res = await fetch(`${API}/api/search?q=${encodeURIComponent(query)}`, {
                         headers: { 'bypass-tunnel-reminder': 'true' }
                     });
+                    if (!res.ok) throw new Error('Network error');
                     const data = await res.json();
-                    
-                    document.getElementById('list-random').parentElement.style.display = 'none';
-                    document.getElementById('list-shorts').parentElement.style.display = 'none';
-                    document.getElementById('grid-playlists').parentElement.style.display = 'none';
-                    
-                    let searchContainer = document.getElementById('search-results');
-                    if (!searchContainer) {
-                        searchContainer = document.createElement('div');
-                        searchContainer.id = 'search-results';
-                        searchContainer.style.padding = '16px';
-                        searchContainer.style.display = 'flex';
-                        searchContainer.style.flexDirection = 'column';
-                        searchContainer.style.gap = '12px';
-                        document.querySelector('.container').appendChild(searchContainer);
-                    }
-                    
-                    searchContainer.innerHTML = '';
-                    
-                    if (data.length === 0) {
-                        searchContainer.innerHTML = '<div class="loader">Ничего не найдено</div>';
-                        return;
-                    }
-                    
-                    data.forEach(t => {
-                        const div = document.createElement('div');
-                        div.className = 'row-card';
-                        div.innerHTML = `
-                            <img src="${t.cover}" alt="">
-                            <div class="row-info">
-                                <div class="track-title">${t.title}</div>
-                                <div class="track-meta">${t.artist}</div>
-                            </div>
-                        `;
-                        div.onclick = () => playTrack(t);
-                        searchContainer.appendChild(div);
-                    });
+
+                    showSections(false); // прячем секции, но НЕ контейнер целиком
+
+                    const searchContainer = document.createElement('div');
+                    searchContainer.id = 'search-results';
+                    searchContainer.style.cssText = 'padding: 16px; display: flex; flex-direction: column; gap: 8px;';
+                    document.querySelector('.container').appendChild(searchContainer);
+
+                    renderRowList(data, searchContainer);
                 } catch (e) {
                     console.error("Ошибка поиска:", e);
                 }
             }, 500);
         });
 
-        // Инициализация
+        // ===== Инициализация =====
         fetchData('/api/playlists', 'grid-playlists', true);
         fetchData('/api/random', 'list-random');
         fetchData('/api/shorts', 'list-shorts');
