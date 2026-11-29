@@ -204,15 +204,25 @@
                 id: "1",
                 title: "Лилит",
                 artist: "Асия",
-                cover: "https://images.weserv.nl/?url=avatars.yandex.net/get-music-content/9838166/6a6d9dbe.a.24328335-1/m1000x1000",
-                preview_url: "", 
+                cover: "https://lastfm.freetls.fastly.net/i/u/300x300/2a96cbd8b46e442fc41c2b86b821562f.png", // Заглушка, если нет
+                cover: "https://sun9-22.userapi.com/impg/8M8yXz6yV3iXy8yXy8yXy8yXy8yXy8yXy8yXy8yXy8yXy8yXy8yXy8y.jpg?size=300x300&quality=96&sign=123", // Условная
+                preview_url: "",
+                explicit: false
+            },
+            // Лучше использовать универсальные заглушки с картинками нот, чтобы точно загрузилось
+            {
+                id: "1",
+                title: "Лилит",
+                artist: "Асия",
+                cover: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=300&h=300&fit=crop",
+                preview_url: "",
                 explicit: false
             },
             {
                 id: "2",
                 title: "911",
                 artist: "Асия",
-                cover: "https://images.weserv.nl/?url=avatars.yandex.net/get-music-content/5185812/6de1d12d.a.17881845-1/m1000x1000",
+                cover: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&h=300&fit=crop",
                 preview_url: "",
                 explicit: false
             },
@@ -220,7 +230,7 @@
                 id: "3",
                 title: "Как так получается?",
                 artist: "Marvin",
-                cover: "https://images.weserv.nl/?url=avatars.yandex.net/get-music-content/9233364/908c5fb1.a.23634427-1/m1000x1000",
+                cover: "https://images.unsplash.com/photo-1493225457124-a1a2a5f5c5f5?w=300&h=300&fit=crop",
                 preview_url: "",
                 explicit: false
             },
@@ -228,15 +238,7 @@
                 id: "4",
                 title: "Чудо",
                 artist: "Асия",
-                cover: "https://images.weserv.nl/?url=avatars.yandex.net/get-music-content/10241288/2d7e6e77.a.25223242-1/m1000x1000",
-                preview_url: "",
-                explicit: false
-            },
-            {
-                id: "5",
-                title: "Группа крови",
-                artist: "Кино",
-                cover: "https://images.weserv.nl/?url=avatars.yandex.net/get-music-content/192407/9d53b5bf.a.144578-1/m1000x1000",
+                cover: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=300&h=300&fit=crop",
                 preview_url: "",
                 explicit: false
             }
@@ -244,30 +246,30 @@
 
         const DEMO_SHORTS = [
             {
-                id: "6",
+                id: "5",
                 title: "Обочины",
                 artist: "Асия",
-                cover: "https://images.weserv.nl/?url=avatars.yandex.net/get-music-content/9838166/6a6d9dbe.a.24328335-1/m1000x1000",
+                cover: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=300&h=300&fit=crop",
+                preview_url: "",
+                explicit: false
+            },
+            {
+                id: "6",
+                title: "NPC",
+                artist: "ANNA ASTI",
+                cover: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=300&h=300&fit=crop",
                 preview_url: "",
                 explicit: false
             },
             {
                 id: "7",
-                title: "NPC",
-                artist: "ANNA ASTI",
-                cover: "https://images.weserv.nl/?url=avatars.yandex.net/get-music-content/9544709/1c5f8a6b.a.24123423-1/m1000x1000",
-                preview_url: "",
-                explicit: false
-            },
-            {
-                id: "8",
                 title: "Паруса",
                 artist: "МОТ, Zivert",
-                cover: "https://images.weserv.nl/?url=avatars.yandex.net/get-music-content/229444/2e5c8f7a.a.8456677-1/m1000x1000",
+                cover: "https://images.unsplash.com/photo-1516280440502-863a3469154b?w=300&h=300&fit=crop",
                 preview_url: "",
                 explicit: false
             }
-        ];
+        ];        
 
         // ВСТАВЬ СЮДА АДРЕС ТВОЕГО БЭКЕНДА (когда напишем сервер)
         const API = 'https://your-ngrok-url.ngrok.io';
